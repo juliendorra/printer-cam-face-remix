@@ -14,8 +14,12 @@ for row in Path(sys.argv[1]).read_text().splitlines():
             start=float(e[1])
             if cycles: assert start-previous_off>=5.0
             pulses=0
+            tail=0
         else:
             assert pulses==384*64
+            # Only the third portrait needs enough paper to clear the cutter.
+            assert tail==4*(8,8,120)[len(cycles)]
+            assert float(e[1])-last_heat<3
             previous_off=float(e[1])
             duration=previous_off-start
             assert 0<duration<18
@@ -23,5 +27,10 @@ for row in Path(sys.argv[1]).read_text().splitlines():
     if e[0]=='S':
         assert live and e[3:5]==['1','0']
         pulses+=1
+        last_heat=float(e[1])
+        tail=0
+    if e[0]=='M' and e[2]!='0':
+        assert live
+        tail+=1
 assert len(cycles)==3 and not live
 print('Three portrait power cycles (seconds)',cycles)

@@ -6,6 +6,7 @@ scene=$(realpath "$2")
 cd "$(dirname "$0")/.."
 build=out/exquis-square
 if [[ ${3:-} == --report ]]; then build=out/exquis-report; fi
+if [[ ${3:-} == --sensor ]]; then build=out/sensor; fi
 mkdir -p "$build/check"
 export VPCEMU_TIMER3=1 VPCEMU_ADC1=812 VPCEMU_PAPER=present VPCEMU_SENSOR=1 VPCEMU_DVP=1 VPCEMU_TE_MS=16.7
 export VPCEMU_SPR=8000=00000280,8004=00000022,8044=0000001e,800c=0000f8f6,804c=0000dbfc,808c=0000a000,810c=0000fffc,838c=0000ffff,8868=0456da2e,8848=01014003,884c=80000001,8850=37010001,8348=00000b43,9090=0000008f,9094=00000080
@@ -29,9 +30,9 @@ exquis_print() {
     exquis_case "$@" --seconds 48 --key 10.1:PRINT:0.24 \
         --shot 21:"$base-two.png" --shot 33:"$base-three.png" --shot 46:"$base-end.png" --paper "$base.png"
     test "$(grep -c 'print done lines 384 feed 8 strobes 24576' "$base.log")" -eq 2
-    grep 'print done lines 384 feed 80 strobes 24576' "$base.log"
+    grep 'print done lines 384 feed 120 strobes 24576' "$base.log"
     test "$(grep -c 'therm 384 paper 768 cap_ms 8448' "$base.log")" -eq 3
-    grep '1248 dot rows' "$base.log"
+    grep '1288 dot rows' "$base.log"
     python3 firmware/check_strip.py "$base.head"
 }
 out="$build/check"

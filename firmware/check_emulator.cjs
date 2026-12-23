@@ -34,9 +34,9 @@ vm.runInContext(code,env);
   assert(window.vpcemu.logLines.some(l=>l.includes(needle)),needle);console.log(needle);
  }
  assert.equal(window.vpcemu.logLines.filter(l=>l.includes('print done lines 384 feed 8 strobes')).length,2);
- assert(window.vpcemu.logLines.some(l=>l.includes('print done lines 384 feed 80 strobes')));
- assert.equal(v.paperRows,1248);assert.equal(v.counter(1),0n);
- assert.equal(nodes.proof.width,1248);
+ assert(window.vpcemu.logLines.some(l=>l.includes('print done lines 384 feed 120 strobes')));
+ assert.equal(v.paperRows,1288);assert.equal(v.counter(1),0n);
+ assert.equal(nodes.proof.width,1288);
  if(process.argv[3])fs.writeFileSync(process.argv[3],v.paperRgba(0,v.paperRows));
  console.log('Offline emulator passed');
 })()

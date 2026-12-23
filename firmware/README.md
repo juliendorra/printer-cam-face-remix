@@ -39,8 +39,8 @@ before printing. Aligning the eyes does not guarantee that the mouths meet.
 
 The preview and printer use the same coordinate mapping. The complete square
 of each 224 × 224 portrait maps to 384 × 384 dots. Three separate jobs feed
-8, 8 and 80 lines after the images. The photo area is 1168 × 384 including
-the two small gaps. The final 80 lines are paper advance. Before energizing the
+8, 8 and 120 lines after the images. The photo area is 1168 × 384 including
+the two small gaps. The final 120 lines are paper advance. Before energizing the
 printer, the app renders all three images in the idle still frame buffer
 and checks their heat budgets. It then copies one square at a time into the
 existing print buffer. Each cycle has its own 8448 ms print budget and
@@ -133,8 +133,10 @@ That gives **80 blank rows, 320 half-steps**, nominally 10 mm at the emulator's 
 | --- | ---: | ---: | --- |
 | A | 384 | 8 | gap |
 | B | 384 | 8 | gap |
-| C | 384 | 80 | tear clearance |
+| C | 384 | 120 | tear clearance |
 
-In `guarded_print.h` the last job selects `PST_POST_FEED_LINES`. The two shorter gaps are deliberate. In a two-face emulator run of build `27fc2c6bafa0bb19`, the trace recorded the three feeds above, 24,576 strobes per portrait and 1,248 total paper rows. The third powered interval was 7.552 s. The guard stops on a paper fault, deadline or aborted job. No feed is forced after a failed print. A software row count cannot detect roller slip or measure the head-to-blade distance.
+The table describes the revised game. In `guarded_print.h` the last job selects `PST_POST_FEED_LINES`. The two shorter gaps are deliberate. The old 80-row tail left the last portrait partly inside the owner's camera. The new 120-row tail provides nominally 5 mm more advance without changing the photo area. The guard stops on a paper fault, deadline or aborted job. No feed is forced after a failed print.
 
-To distinguish a hidden image from missing pixels, leave the strip intact until the next normal print. Check whether the missing bottom edge appears on the emerging paper. Never pull the paper while the motor is running. Measure any extra clearance needed before changing the final feed.
+The two-scene bench checks all three modes. Run `bash firmware/check.sh "$VPC" out/examples/a.raw --sensor` after building the sensor variant and bench. Expect 1,288 rows and 24,576 strobes per portrait. The trace check counts 32, 32 and 480 motor half-steps after each last strobe. A software row count cannot detect roller slip or measure the head-to-blade distance.
+
+Wait until the motor stops. If the last edge still looks clipped, leave the strip intact until the next normal print and measure how much more clearance is needed. Never pull paper while the motor is running.

@@ -31,3 +31,7 @@ The standalone builds are `02c524523b2553e2` and `cf1926eadb02c8d9` (diagnostic)
 ## Cold startup and tear clearance
 
 The optional `python3 firmware/build_exquis.py "$VPC" "$PREFIX" --sensor` target builds into `out/sensor`. It reproduces the factory selector-0 pre-probe enable if needed, adds failure diagnostics and advertises `PD1000 - Cadavre exquis`. Build `27fc2c6bafa0bb19` passed the emulated WebUSB replacement, first-frame and recovery tests. A second bench with two face fixtures verified the complete strip. The [feed audit](firmware/README.md#paper-after-the-third-portrait) records the factory and current values. The reported incomplete last portrait could reflect insufficient physical clearance. The stock 80-row tail remains unchanged pending a measurement.
+
+## More clearance after the third portrait
+
+Build `22c0dcccc120ae17` changes the final advance from 80 to 120 blank rows after reports of incomplete tear clearance. The 384-dot portraits and two 8-row gaps are unchanged. The two-scene emulator printed 1,288 rows in slices, mosaic and halves. Each third power interval was under 8.0 seconds. The empty-roll, paper-loss, overheat, discard and expiry tests passed. The RC1 emulator also verified installation, cold startup and shutter recovery. Actual tear clearance remains to be checked on paper.
