@@ -1,0 +1,5 @@
+out/
+__pycache__/
+*.py[cod]
+.DS_Store
+.zig-cache/
