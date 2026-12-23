@@ -122,3 +122,19 @@ Use `--report` as the last argument to build_exquis.py, check.sh and package_mac
 The [211646 stock path](https://github.com/jonathanperret/vision-print-cam/blob/6794f87633f2f5d293760a389e58fc9121cf2080/printer4/NOTES.md#L32-L39) samples the thermistor in the job and at the start of the print loop. [Band 8 begins at ADC 404 or lower](https://github.com/jonathanperret/vision-print-cam/blob/6794f87633f2f5d293760a389e58fc9121cf2080/printer1/NOTES.md#L64-L79). This is a raw count. Neither the [retailer listing](https://www.action.com/fr-fr/p/3222538/appareil-photo-instantane-vision/) nor the upstream notes establish a rated temperature in degrees Celsius for this head. There is no verified sensor calibration. The [upstream thermal test](https://github.com/jonathanperret/vision-print-cam/blob/6794f87633f2f5d293760a389e58fc9121cf2080/printer5/NOTES.md#L104-L111) reports a different physical unit reading 806 at startup and 752 at its minimum during one print.
 
 Our driver checks after each line and can reduce the pulse budget as the head warms. Band 8, ADC failure or an implausible reading aborts the strip. A stop never schedules an automatic restart. The two five-second countdowns are independent of temperature. In a separate instrumented emulator at ADC 812, the complete per-line check averaged 48.85 microseconds over 1,152 lines. The total of 56.28 milliseconds represents 0.282 percent of 19.961 seconds spent printing, excluding the feeds and rests. This measures the executed code in the emulator with the ADC ready model. Physical ADC timing can differ. The trace addresses in check_thermistor.py apply only to that historical binary. Recheck them against the disassembly before profiling any other build.
+
+## Paper after the third portrait
+
+The factory grayscale routine calls the print loop at `0x0204afa8`. A no-paper return of 8 skips the feed. On the normal path the counter at `0x0204afb8` starts at 40. The two calls at `0x0204afbc` and `0x0204afcc` advance four motor half-steps each via `0x0204a75c`. Both calls are followed by delay argument 120. The loop ends at `0x0204afe0`. These are RAM addresses in the published 211646 stock image, verified by disassembly. The binary path at `0x0204b360` also uses 40 pairs.
+
+That gives **80 blank rows, 320 half-steps**, nominally 10 mm at the emulator's 8 rows/mm. See the [factory model](https://github.com/jonathanperret/vision-print-cam/blob/747caae56264a4fd6f3f5ad4541dba340a2147bc/re/printer/stock_model.py). The supplier has not specified a tear clearance here. Some of that advance lies between the head and the tear bar.
+
+| Part | Heated image rows | Blank feed | Purpose |
+| --- | ---: | ---: | --- |
+| A | 384 | 8 | gap |
+| B | 384 | 8 | gap |
+| C | 384 | 80 | tear clearance |
+
+In `guarded_print.h` the last job selects `PST_POST_FEED_LINES`. The two shorter gaps are deliberate. In a two-face emulator run of build `27fc2c6bafa0bb19`, the trace recorded the three feeds above, 24,576 strobes per portrait and 1,248 total paper rows. The third powered interval was 7.552 s. The guard stops on a paper fault, deadline or aborted job. No feed is forced after a failed print. A software row count cannot detect roller slip or measure the head-to-blade distance.
+
+To distinguish a hidden image from missing pixels, leave the strip intact until the next normal print. Check whether the missing bottom edge appears on the emerging paper. Never pull the paper while the motor is running. Measure any extra clearance needed before changing the final feed.

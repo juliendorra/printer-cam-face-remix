@@ -7,7 +7,11 @@ import build
 
 def prepare(root,prefix,report=False):
     build.OUT=cam/('out/exquis-report' if report else 'out/exquis-square')
+    if "--sensor" in sys.argv[3:]:build.OUT=cam/"out/sensor"
     app=build.stage(root)
+    if "--sensor" in sys.argv[3:]:
+        import sensor_boot
+        sensor_boot.prepare(app)
     # Preserve adaptive pulse reduction even for the shorter portrait jobs.
     driver=app/'printer_stock.c'
     assert driver.read_text().count('if (width > 512u)')==1
