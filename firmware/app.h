@@ -40,7 +40,9 @@ static void oval(int ready){
         if(x>0 && sum>=a*b)x--;else y++;
     }
 }
+#include "shutdown.h"
 static int game_frame(const uint8_t *src){
+    if(power_step)return 0;
     int b=sensor_index;
     int ready=ex_follow(&track,src);
     for(int y=24;y<216;y++){
@@ -190,7 +192,6 @@ static void print_strip(int ok){
 }
 
 static void game_loop(int ok){
-    uint32_t previous=0,since=0;
     int released=0;
     for(;;){
         poll();
@@ -198,9 +199,15 @@ static void game_loop(int ok){
         struct apx_buttons_info keys;
         apx_buttons_get_info(&keys);
         uint32_t key=keys.state,now=ms_now();
-        if(key!=previous)since=now;
-        if(key==APX_BUTTON_POWER&&now-since>=POWER_OFF_MS){forget_pair();apx_power_off();}
-        previous=key;
+        if(shutdown_hold(key,now,INK,MINT,CYAN)){forget_pair();apx_power_off();}
+        if(key==APX_BUTTON_POWER){released=0;continue;}
+        if(power_step){
+            power_step=0;
+            if(state==FROZEN)review();
+            else if(state==RUNNING)last_frame=0;
+            else if(state==FAILED)screen_show();
+            else notice(LANG("ERREUR MAT@RIELLE","CHECK HARDWARE"));
+        }
         if(state==ABORTED)continue;
         if(sensor_index&&(int32_t)(now-deadline)>=0){
             released=0;forget_pair();start_side(0);continue;

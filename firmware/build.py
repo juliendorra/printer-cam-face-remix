@@ -21,7 +21,7 @@ def stage(root):
     app=OUT/'printer5'
     # Apply only to the clean export. Never edit the user's upstream checkout.
     subprocess.run(['patch','-p1','-F0','-f','-i',str(HERE/'continuous.patch')],cwd=app,check=True)
-    for name in ('panel.h','guarded_print.h','lcd.h','glyphs.h','lamp.h'):
+    for name in ('panel.h','shutdown.h','guarded_print.h','lcd.h','glyphs.h','lamp.h'):
         shutil.copyfile(HERE/name,app/name)
     # Retain the sensor startup, frame scheduling, capture and guarded boot
     # directly from printer5. Cut the demo menu and its photograph preview.

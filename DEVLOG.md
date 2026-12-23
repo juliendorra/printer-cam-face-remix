@@ -35,3 +35,9 @@ The optional `python3 firmware/build_exquis.py "$VPC" "$PREFIX" --sensor` target
 ## More clearance after the third portrait
 
 Build `22c0dcccc120ae17` changes the final advance from 80 to 120 blank rows after reports of incomplete tear clearance. The 384-dot portraits and two 8-row gaps are unchanged. The two-scene emulator printed 1,288 rows in slices, mosaic and halves. Each third power interval was under 8.0 seconds. The empty-roll, paper-loss, overheat, discard and expiry tests passed. The RC1 emulator also verified installation, cold startup and shutter recovery. Actual tear clearance remains to be checked on paper.
+
+## Shutdown feedback
+
+Build `3c5049ab1253d0d7` shows a 30-segment bilingual POWER gauge. Release before three seconds to resume the current side or portrait review. At three seconds the camera prompts for release, forgets the pair and powers off. This uses the game loop and leaves the active printer safety loop and recovery unchanged.
+
+The RC1 emulator verified installation, cold startup, first frame and shutter recovery. A 1.75 s POWER press cancelled and a 3.72 s hold reached the release prompt and shut down on release. Neither interaction drove the print head. Slices, mosaic and halves each printed 1,288 rows in the sensor test, including the final 120 blank rows. Physical clearance remains unverified.
