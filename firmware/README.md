@@ -15,12 +15,12 @@ can operate on real hardware. The current build still needs a hardware trial.
    for all three portraits, even when zoomed. Leave the strip intact.
    During either five-second countdown, BACK cancels the remaining photos.
    The motor and printer supply turn off during these planned breaks.
-   Never retry a stalled print.
+   If the roller jams, dismiss the alert. Do not retry a jam.
 5. **M** changes language. When idle, hold **POWER** for three seconds
    to shut down before disconnecting.
 
 The B view and review each have a 60-second limit. Portraits stay in RAM.
-The app clears its working portraits on discard, expiry and after the final portrait or an interrupted job. There is no album, radio transfer, SD write or flash installer.
+The app clears its working portraits on discard, expiry and after the final portrait or when an alert closes without a retry. There is no album, radio transfer, SD write or flash installer.
 This is not a secure RAM wipe. A connected developer host can issue USB
 commands, so only use a trusted computer.
 
@@ -47,10 +47,9 @@ existing print buffer. Each cycle has its own 8448 ms print budget and
 18 second power limit. The next cycle starts only after a successful job,
 a five-second rest with the printer off, and fresh safety checks. The rest
 is a design choice based on the upstream printer5 test interval. The factory
-firmware does not implement this three-portrait strip. A fault ends the
-sequence without an automatic retry. Per-line adaptive pulse reduction also
-applies to the shorter jobs. The report variant stops at the result screen
-after a fault or the third job. There is no permanent installation path.
+firmware does not implement this three-portrait strip. A fault stops the
+sequence. A fresh PRINT press is required to resume where supported. Per-line adaptive pulse reduction also
+applies to the shorter jobs. The separate bench report variant can hold an unresolved fault for inspection.
 
 ## Build from source
 
@@ -138,3 +137,17 @@ That gives **80 blank rows, 320 half-steps**, nominally 10 mm at the emulator's 
 In `guarded_print.h` the last job selects `PST_POST_FEED_LINES`. The two shorter gaps are deliberate. In a two-face emulator run of build `27fc2c6bafa0bb19`, the trace recorded the three feeds above, 24,576 strobes per portrait and 1,248 total paper rows. The third powered interval was 7.552 s. The guard stops on a paper fault, deadline or aborted job. No feed is forced after a failed print. A software row count cannot detect roller slip or measure the head-to-blade distance.
 
 To distinguish a hidden image from missing pixels, leave the strip intact until the next normal print. Check whether the missing bottom edge appears on the emerging paper. Never pull the paper while the motor is running. Measure any extra clearance needed before changing the final feed.
+
+## If printing stops
+
+A completed print returns to the viewfinder. The camera only shows an alert when it detects a problem. The first count is for image rows. The second count is for blank paper advance. ADC is the last raw reading from a printed line, not a temperature in degrees. It may be zero if nothing was printed.
+
+* **Curved arrow · Fermer l’alerte / Dismiss alert** abandons the unfinished print and returns to the viewfinder. Closing the alert never moves the paper. M switches languages.
+* **Printer key** is available only when an action appears, after a five-second pause. Release the key and press it once. The pause does not guarantee cooling. The driver checks the printer again before it can move or heat.
+* **Finir le tirage / Finish print** prints just the remaining rows. Leave the strip in place. A fine seam is possible.
+* **Finir l’avance / Finish feed** advances only the remaining blank rows. The print head stays inactive.
+* **Réimprimer la photo / Reprint photo** restarts the interrupted image on a replacement roll. Replace the roll before pressing PRINT. **Réessayer / Try again** starts an image that had not yet begun.
+
+One extra attempt is available per image. If no action appears, dismiss the alert. After one minute without a choice the camera discards the pending job. A stopped motor, paper slippage or a weak thermal mark may be invisible to the software.
+
+Counts refer to the current portrait. Finishing portrait one or two continues the strip after the normal rest. Closing the alert also cancels all remaining portraits. The camera clears the pair on exit.

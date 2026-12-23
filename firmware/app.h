@@ -14,6 +14,7 @@ static uint8_t portrait[2][224*224] BANK;
 static unsigned fr=1,detail,mode,part;
 static uint32_t last_frame,deadline;
 #include "panel.h"
+#include "shutdown.h"
 #include "guarded_print.h"
 
 static void game_init(void){
@@ -40,7 +41,6 @@ static void oval(int ready){
         if(x>0 && sum>=a*b)x--;else y++;
     }
 }
-#include "shutdown.h"
 static int game_frame(const uint8_t *src){
     if(power_step)return 0;
     int b=sensor_index;
@@ -174,20 +174,21 @@ static int rest_between_photos(void){
 
 static void print_strip(int ok){
     last.outcome=PST_NOT_RUN;
-    if(!ok){notice(LANG("IMPRIMANTE INDISPONIBLE","PRINTER NOT READY"));wait_ms(1500);return;}
+    if(!ok){print_rejected(PRINT_UNAVAILABLE,1,EX_GAP);alert_choice(CLOSE_ONLY);return;}
     notice(LANG("PR@PARATION...","PREPARING..."));
     for(unsigned i=0;i<3;i++){
         uint8_t *square=photo_frame+i*SQUARE_BYTES;
         ex_render_square(portrait[0],portrait[1],square,SLIP_WIDTH,mode,i);
         pst_buffer_figures(square,SLIP_WIDTH,&photo_info);
-        if(!photo_info.ok){notice(LANG("IMPRESSION REFUS@E","PRINT REFUSED"));wait_ms(1500);return;}
+        if(!photo_info.ok){print_rejected(PRINT_DARK,i+1,i==2?PST_POST_FEED_LINES:EX_GAP);alert_choice(CLOSE_ONLY);return;}
     }
     for(part=0;part<3;part++){
         memcpy(print_buffer,photo_frame+part*SQUARE_BYTES,SQUARE_BYTES);
         last.outcome=PST_NOT_RUN;
         print_game(ok);
-        if(state==ABORTED || last.outcome!=PST_DONE || part==2)return;
-        if(!rest_between_photos()){last.outcome=PST_NOT_RUN;return;}
+        handle_print_issue(part==2?PST_POST_FEED_LINES:EX_GAP);
+        if(state==ABORTED || print_problem() || part==2)return;
+        if(!rest_between_photos()){issue=PRINT_NONE;last.outcome=PST_NOT_RUN;return;}
     }
 }
 
@@ -223,13 +224,14 @@ static void game_loop(int ok){
                 print_strip(ok);
                 if(state==ABORTED){forget_pair();continue;}
 #ifdef EX_REPORT
-                if(last.outcome!=PST_NOT_RUN){
+                if(print_problem()&&last.outcome!=PST_NOT_RUN){
                     unsigned index=part;
                     forget_pair();part=index;
                     print_report();
                 }
 #endif
-                forget_pair();start_side(0);
+                forget_pair();
+                start_side(0);
             }else if(key==APX_BUTTON_EXIT){
                 memset(portrait[1],0,sizeof portrait[1]);
                 memset(print_buffer,255,sizeof print_buffer);

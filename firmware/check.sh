@@ -6,6 +6,7 @@ scene=$(realpath "$2")
 cd "$(dirname "$0")/.."
 build=out/exquis-square
 if [[ ${3:-} == --report ]]; then build=out/exquis-report; fi
+if [[ ${3:-} == --sensor ]]; then build=out/sensor; fi
 mkdir -p "$build/check"
 export VPCEMU_TIMER3=1 VPCEMU_ADC1=812 VPCEMU_PAPER=present VPCEMU_SENSOR=1 VPCEMU_DVP=1 VPCEMU_TE_MS=16.7
 export VPCEMU_SPR=8000=00000280,8004=00000022,8044=0000001e,800c=0000f8f6,804c=0000dbfc,808c=0000a000,810c=0000fffc,838c=0000ffff,8868=0456da2e,8848=01014003,884c=80000001,8850=37010001,8348=00000b43,9090=0000008f,9094=00000080
@@ -47,6 +48,16 @@ wait "$two"
 wait "$three"
 grep 'EXQUIS mode 1' "$out/mosaic.log"
 grep 'EXQUIS mode 2' "$out/halves.log"
+if [[ ${3:-} == --sensor ]]; then
+    # Hold the alert until BACK even if PRINT is pressed again. Do not start photo three.
+    exquis_case late --key 8:PRINT:0.23 --adc1-at 24:150 --key 26:PRINT:0.23 \
+        --shot 27:"$out/late-fr.png" --key 27.3:M:0.22 --shot 28:"$out/late-en.png" \
+        --key 29:BACK:0.25 --shot 32:"$out/late-back.png" --seconds 33
+    grep 'head got hot lines' "$out/late.log" | grep 'feed 0'
+    test "$(grep -c 'PD1000 print ' "$out/late.log")" -eq 2
+    test "$(grep -c '^P ' "$out/late.head")" -eq 4
+    test "$(grep -c 'S0: start' "$out/late.log")" -eq 2
+fi
 if [[ ${3:-} == --report ]]; then
     # BACK cancels during the first rest. No further power pulse is allowed.
     exquis_case cancel --key 8:PRINT:0.23 --key 18:BACK:0.22 --seconds 24
