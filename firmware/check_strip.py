@@ -18,7 +18,7 @@ for row in Path(sys.argv[1]).read_text().splitlines():
         else:
             assert pulses==384*64
             # Only the third portrait needs enough paper to clear the cutter.
-            assert tail==4*(8,8,120)[len(cycles)]
+            assert tail==4*(8,8,80)[len(cycles)]
             assert float(e[1])-last_heat<3
             previous_off=float(e[1])
             duration=previous_off-start
