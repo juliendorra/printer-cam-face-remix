@@ -43,8 +43,9 @@ of each 224 × 224 portrait maps to 384 × 384 dots. Three separate jobs feed
 the two small gaps. The final 80 lines are paper advance. Before energizing the
 printer, the app renders all three images in the idle still frame buffer
 and checks their heat budgets. It then copies one square at a time into the
-existing print buffer. Each cycle has its own 8448 ms print budget and
-18 second power limit. The next cycle starts only after a successful job,
+existing print buffer. Each cycle counts rows instead of using a total print, feed or supply deadline.
+The manual watchdog is serviced after each half-row and each blank row.
+Individual ADC reads retain their own timeout and iteration bound. The next cycle starts only after a successful job,
 a five-second rest with the printer off, and fresh safety checks. The rest
 is a design choice based on the upstream printer5 test interval. The factory
 firmware does not implement this three-portrait strip. A fault stops the
@@ -114,7 +115,7 @@ The first check runs the actual HTML script with the WASM CPU and a minimal DOM 
 
 The owner verified WebUSB launch of dd74a67e7f71cbf4 on the camera. One physical print ended within portrait three and the app returned to live view. The transient status was not recorded. Do not retry a stalled mechanism. The normal interface returns after both a completed job and most safety stops.
 
-Use `--report` as the last argument to build_exquis.py, check.sh and package_mac.py for an independent Mac RAM kit. Keep the existing two-scene bench in out/exquis/bench. This build goes into out/exquis-report. After the final job or a stop it clears portraits and shows the reason, completed raster lines, feed steps in driver lines, print milliseconds, last line ADC value and driver code. M changes language. POWER for three seconds shuts down. PRINT cannot repeat the job from that screen. Preflight refusals before the driver runs and hardware faults retain their existing handling. ADC is a raw sample, not a temperature. Completed lines and feed are software counts, with no mechanical motion verification.
+Use `--report` as the last argument to build_exquis.py, check.sh and package_mac.py for an independent Mac RAM kit. Keep the existing two-scene bench in out/exquis/bench. This build goes into out/exquis-report. After an unresolved fault it clears portraits and shows the reason, completed raster lines, feed steps in driver lines, print milliseconds, last line ADC value and driver code. M changes language. POWER for three seconds shuts down. PRINT cannot repeat the job from that screen. Preflight refusals before the driver runs and hardware faults retain their existing handling. ADC is a raw sample, not a temperature. Completed lines and feed are software counts, with no mechanical motion verification.
 
 ### Thermal measurements for single-press build 08ce78cec28d0d27
 
@@ -134,7 +135,7 @@ That gives **80 blank rows, 320 half-steps**, nominally 10 mm at the emulator's 
 | B | 384 | 8 | gap |
 | C | 384 | 80 | tear clearance |
 
-In `guarded_print.h` the last job selects `PST_POST_FEED_LINES`. The two shorter gaps are deliberate. In a two-face emulator run of build `27fc2c6bafa0bb19`, the trace recorded the three feeds above, 24,576 strobes per portrait and 1,248 total paper rows. The third powered interval was 7.552 s. The guard stops on a paper fault, deadline or aborted job. No feed is forced after a failed print. A software row count cannot detect roller slip or measure the head-to-blade distance.
+In `guarded_print.h` the last job selects `PST_POST_FEED_LINES`. The two shorter gaps are deliberate. In a two-face emulator run of build `27fc2c6bafa0bb19`, the trace recorded the three feeds above, 24,576 strobes per portrait and 1,248 total paper rows. The third powered interval was 7.552 s. The driver still stops for paper, thermal and electrical faults. No feed is forced after a failed print. A software row count cannot detect roller slip or measure the head-to-blade distance.
 
 To distinguish a hidden image from missing pixels, leave the strip intact until the next normal print. Check whether the missing bottom edge appears on the emerging paper. Never pull the paper while the motor is running. Measure any extra clearance needed before changing the final feed.
 

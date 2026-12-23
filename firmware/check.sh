@@ -31,7 +31,7 @@ exquis_print() {
         --shot 21:"$base-two.png" --shot 33:"$base-three.png" --shot 46:"$base-end.png" --paper "$base.png"
     test "$(grep -c 'print done lines 384 feed 8 strobes 24576' "$base.log")" -eq 2
     grep 'print done lines 384 feed 80 strobes 24576' "$base.log"
-    test "$(grep -c 'therm 384 paper 768 cap_ms 8448' "$base.log")" -eq 3
+    test "$(grep -c 'therm 384 paper 768' "$base.log")" -eq 3
     grep '1248 dot rows' "$base.log"
     python3 firmware/check_strip.py "$base.head"
 }
