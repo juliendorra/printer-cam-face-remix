@@ -1,0 +1,29 @@
+# Cadavre exquis · development log
+
+## Two lenses, nine compositions
+
+The original experiment used two guided shots and a three-picture strip. The phone switched from the outward lens to the selfie lens. The camera offered a magnified review and retakes. Slices, mosaics and exact half faces all used the same two shots. The earliest manual eye markers were retired when the tracker was ready.
+
+## Two sensors in the emulator
+
+Jonathan Perret’s emulator originally supplied a single scene. The native bench now injects a second plane at the second sensor, leaving the sensor’s mirror logic in place. In the interactive version, sensor start events select the two bundled portraits or the corresponding phone lenses. Review releases the live track.
+
+## Eye alignment
+
+A Pico face cascade and a compressed Pigo pupil localizer find an eye pair. Two consistent frames turn the oval green. A fresh search on the still corrects roll, size and position. An uncertain result leaves the same lens active. Splitting the models across RAM banks, shrinking the panel table to 259 entries and reusing a print buffer during capture made both models fit.
+
+## Physical trial and diagnostic screen
+
+The original RAM build `dd74a67e7f71cbf4` answered the WebUSB identity check on a 211646. On a physical trial portrait three ended early. Returning to the viewfinder alone could not distinguish a successful job from a safety stop. The diagnostic build now retains the stop reason and driver counters. A motor step count cannot prove that the paper moved.
+
+## Full-height prints
+
+The first strip used 736 image lines and 80 feed lines. Removing the labels and enlarging each full aligned square to 384 dots required 1,168 lines including two eight-line gaps. A comparison of both aligned source portraits preserved all 100,352 bytes. An intermediate build required three button presses.
+
+The current strip starts with one PRINT. The app checks all three portraits first, then uses three guarded cycles with the supply off for five seconds between them. The third cycle advances an extra 80 lines for tearing. BACK during a countdown cancels the rest. No fault triggers an automatic retry. See the [driver notes](firmware/README.md) for the historical thermal measurements.
+
+## Standalone repository
+
+Extracted from the Pocket Dimensional development snapshot `eb5827f84e3089956f9bfbaf36e90a77ca135c3d`. The rendering and guarded print routines now live here as source. The build no longer extracts them from a separate game. The Mac packager assembles its launcher from source and pinned dependencies. Personal camera backups and test photographs are excluded.
+
+The standalone builds are `02c524523b2553e2` and `cf1926eadb02c8d9` (diagnostic). Both Mac packages passed a file-only dry run. The web module rebuilt byte for byte with Zig 0.14.1. Of 90 transformed examples, 88 aligned within tolerance, one was rejected and one was wrong. Each moving sequence tracked 24 of 24 frames after acquisition. These fixtures contain only two people. The offline emulator ran the diagnostic firmware and exercised all three modes. The native bench recorded 1,248 rows per strip and tested paper and thermal faults. No physical validation is claimed for the new builds.

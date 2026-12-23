@@ -1,0 +1,17 @@
+On macOS
+1. Unzip the folder in Downloads. Requires Python 3.9 or newer and libusb.
+   If necessary, install with Homebrew: brew install python libusb
+   PyUSB is bundled locally. There is no toolchain build.
+2. Check the camera label. Use a charged camera, an accepted FAT32 card with
+   a backup and a USB data cable. The stock camera must appear as USB storage.
+   If it appears only as a webcam, stop and check the card. Do not reformat.
+3. In Disk Utility select View > Show All Devices, find the camera card and
+   unmount its volumes. Keep the USB device connected. Do not eject it.
+4. From Terminal in the extracted folder:
+      zsh Launch.command --dry-run
+      zsh Launch.command
+   The first command only verifies files. The second verifies USB mode. Press Return after checking the label and
+   unmounting the card. It uses sudo for USB access. Enter a password on your Mac
+   only. Do not run a separate USB broker. Never unplug during a transfer.
+5. Look for VERIFIED with the exact build id. If it is not confirmed, inspect
+   the camera screen. Do not relaunch during a transfer or printing.

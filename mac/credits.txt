@@ -1,0 +1,9 @@
+Source and licensing
+https://github.com/jonathanperret/vision-print-cam/tree/9dde1701fa7e144fde5254ec4388d080da4fa6c8
+See LICENSE. ram/ contains only the segments and manifest from
+out/exquis-square/printer5/build. tools/ contains ramlaunch.py and its dependencies.
+apxd.py accepts the selected Homebrew library path on both Mac architectures.
+https://github.com/matu6968/apxtool/tree/ae9d5056039157d90905c4ba87ac645e8a59209e
+See apxtool/LICENSE. Its reference BootROM is used to check the attached
+device, never installed. Only debug and error modules are included.
+PyUSB 1.3.1 contains its own license inside the Python wheel.

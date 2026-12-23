@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cadavre exquis · PD1000</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#181917;background:#edece6;font:16px/1.35 system-ui,sans-serif}
+main{width:min(100%,720px);margin:auto;padding:16px clamp(13px,3vw,26px) 30px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,.small,figcaption,footer{font:bold 14px/1.4 ui-monospace,monospace}
+header{border-top:4px solid;padding:5px 0 0}
+h1{font:italic 700 clamp(38px,9vw,66px)/1 Georgia,serif;letter-spacing:-.05em;margin:12px 0}
+p{margin:7px 0 13px}button,a{color:inherit;touch-action:manipulation}
+button,.save{padding:10px 12px;min-height:44px;background:transparent;border:1px solid #acaba5;font:600 16px system-ui;cursor:pointer;border-radius:4px;line-height:1.15;text-align:center}
+button:disabled{opacity:.45}header button{min-height:36px;font:700 14px monospace}
+.hero{background:#ff5424;color:#161615;border:1px solid #ff5424;flex:1}
+nav{gap:0;border-bottom:1px solid #aaa89e;margin-bottom:16px}
+nav button{flex:1;border:none;border-bottom:3px solid transparent;border-radius:0;padding:6px 3px}
+nav button[aria-pressed=true]{border-bottom-color:#ff5424}
+#paper{background:white;padding:0 2%;box-shadow:0 6px 10px #15100814,0 1px 3px #15100821;transform:rotate(-.55deg);margin:14px 0 20px}
+canvas,img,video{display:block;width:100%;height:auto}
+figure{margin:0;flex:1;min-width:0}figcaption{margin-top:5px}
+#view{position:relative;background:#181917;overflow:hidden;border-radius:3px}
+#oval{filter:drop-shadow(0 1px 2px #0009)}#shutter:disabled{background:#aaa;border-color:#aaa}#guide{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#video{aspect-ratio:4/3;object-fit:cover;filter:grayscale(1)}
+#shutter{padding:16px}.actions{margin-top:14px}.save{display:block;text-decoration:none}
+#help,#privacy,#source{font-size:14px;color:#53544f}
+#privacy{margin:18px 0 5px}
+footer{border-top:1px solid #b2b1ad;padding-top:12px;margin-top:18px;display:flex;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}.warning{font-weight:bold;color:#963512}
+@media(max-width:390px){button,.save{padding:9px 7px;font-size:15px}header,.small,figcaption,footer{font-size:13px}}
+</style>
+<main>
+<header><span>PD1000 &nbsp; / &nbsp; 02 × 03</span><button id="lang">FR</button></header>
+<h1>Cadavre exquis</h1>
+<p id="lead"></p>
+<section id="capture" hidden>
+<div id="view"><video autoplay muted playsinline id="video"></video>
+<svg viewBox="0 0 320 240" id="guide" aria-hidden="true">
+<ellipse id="oval" cx="160" cy="120" rx="74" ry="92" stroke="white" fill="none" stroke-width="1.8" /></svg></div>
+<div class="row actions"><button id="cancel"></button><button class="hero" id="shutter"></button></div>
+<button id="same" hidden></button>
+</section>
+<section id="preview" hidden>
+<div class="row" id="eyes">
+<figure><canvas id="a" width="224" height="224"></canvas><figcaption id="nameA"></figcaption></figure>
+<figure><canvas id="b" width="224" height="224"></canvas><figcaption id="nameB"></figcaption></figure>
+</div>
+<p id="help"></p>
+<nav><button id="slices"></button><button id="tiles"></button><button id="half"></button></nav>
+<div id="paper"><canvas width="1168" height="384" id="print"></canvas></div>
+<div class="row actions"><button class="hero" id="start" disabled></button><button id="save" disabled></button></div>
+<div class="row actions" id="retry" hidden><button id="retake"></button><button id="clear"></button></div>
+</section>
+<p id="status" class="warning" role="status"></p><p id="privacy"></p>
+<small id="source"><a href="https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/mpl-data/sample_data/grace_hopper.jpg">Grace Hopper · US Navy</a> / <a href="https://github.com/scikit-image/scikit-image/blob/v0.22.0/skimage/data/astronaut.png">Eileen Collins · NASA</a></small>
+<footer><a href="https://github.com/juliendorra/printer-cam-face-remix/tree/main/firmware#interactive-emulator">emu-rs · 211646</a><a href="licenses.txt">Pico / Pigo</a><a href="strips.png" id="proof">01 — 03</a></footer>
+</main><script src="mixer.js"></script></html>
