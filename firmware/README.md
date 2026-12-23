@@ -152,3 +152,9 @@ A completed print returns to the viewfinder. The camera only shows an alert when
 One extra attempt is available per image. If no action appears, dismiss the alert. After one minute without a choice the camera discards the pending job. A stopped motor, paper slippage or a weak thermal mark may be invisible to the software.
 
 Counts refer to the current portrait. Finishing portrait one or two continues the strip after the normal rest. Closing the alert also cancels all remaining portraits. The camera clears the pair on exit.
+
+## Returning to the installed updater
+
+The permanent 211646 release built with `--sensor` supports **Change game** on the [WebUSB page](https://pd1000-update.juliendorra.chatgpt.site). At the first viewfinder, connect USB, check the camera and select the running game. Choose **Change game**. When the display shows **PD1000 WEBUSB UPDATE** and **READY**, click **Reconnect camera** and select **JT5295 SDK Debug**. No installation takes place until you send a package and confirm it with the shutter.
+
+Finish or discard an active pair before switching. The release checks for the idle first sensor or its failure screen, idle printer hardware, and an exact SHA-256 match for the resident RC1 updater. It accepts a challenge and game build ID, with no executable input. The original RAM launcher and early SHUTTER recovery remain available.

@@ -46,6 +46,9 @@ def prepare(root,prefix,report=False):
     s=s.replace('static int protected_range(', 'static int __attribute__((unused)) protected_range(')
     s=s.replace('    apx_usb_poll();','''    apx_usb_poll();
     if(pd_report()==1 && apx_ticks()-request_start>5u*32768u){pd_cancel();report=3;}''')
+    if '--sensor' in sys.argv[3:]:
+        import change_game
+        s=change_game.prepare(app,s,'game.h',here/'verify.h',' && !sensor_index')
     debug.write_text(s)
     # Upstream reports all non-Silvergear boards as one camera without a
     # printer. Correct just this build's manifest to describe this target.

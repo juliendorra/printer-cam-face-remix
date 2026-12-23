@@ -61,3 +61,7 @@ We used a 22 ms per row estimate as an 8.448 s deadline per portrait. A valid sl
 The final slow run completed all three images with 73,728 pulses. Powered intervals measured 9.470, 9.470 and 10.855 seconds. The driver took 384 thermal samples and 768 paper readings during each image. RC1 emulation passed application replacement, first frame and shutter recovery.
 
 The public WebUSB release is [05cb98e](https://pd1000-update.juliendorra.chatgpt.site/?v=05cb98e). Match build a0cc1e965cda1f81 before confirming on the camera. A previously open or cached page can still offer the old build.
+
+## Direct WebUSB return
+
+Release 677cbfb625b5f9bc adds a fixed return to the resident RC1 updater from sensor A. The handoff stays closed on sensor B, during review and during printing. Verified the cold boot, early SHUTTER, direct return to READY and unchanged flash in the emulator. A stale build ID was refused. Public WebUSB version 9 includes this build. USB re-enumeration on a physical camera remains to be tested.
