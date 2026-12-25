@@ -26,3 +26,9 @@ Open [localhost:8000](http://localhost:8000/). Change modes on the examples or c
 The phone mixer and camera share [alignment and composition](web/exquis.h) and [tracking](web/tracker.h). The camera builds on [Jonathan Perret’s Vision Print Camera](https://github.com/jonathanperret/vision-print-cam) and the AppoTech SDK. Their sources, reference camera data and toolchain are external build inputs. The project requires no Pocket Dimensional checkout. Some build filenames and USB protocol identifiers retain the PD1000 name for compatibility.
 
 See the [model licenses](web/licenses.txt) and [sample image credits](web/README.md). The firmware build uses the upstream printer5 driver with [local changes](firmware/continuous.patch). See the [upstream license](firmware/UPSTREAM-LICENSE) and [SDK license](firmware/SDK-LICENSE) for the respective third-party code.
+
+## License
+
+The original code and documentation are available under the [MIT License](LICENSE), copyright © 2026 Julien Dorra.
+
+**All camera dumps are excluded**, including factory firmware, BootROM, flash and memory dumps, even when only part of a dump is included. This project grants no rights to those materials. Third-party code and assets remain subject to their own licenses and notices.
