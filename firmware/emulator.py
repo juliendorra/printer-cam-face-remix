@@ -92,7 +92,7 @@ h=upstream('index.html').replace('Vision Print Camera 211646 emulator','Cadavre 
 h=h[:h.index('  <details>')]+h[h.index('  <details id="logbox">'):]
 h=re.sub('<select id="prog".*?</select>','<select id="prog" hidden></select>',h)
 h=re.sub('<button id="mute".*?</button>','',h)
-h=h.replace('fire / enter','capture or change mode').replace('use, open / value -','print').replace('tap = next weapon, hold 0.65 s = menu, hold 3 s = power off','hold 3 s to turn off').replace('turn right / enter','language').replace('turn left / back','retake').replace('forward / up','zoom').replace('backward / down','zoom')
+h=h.replace('fire / enter','capture or change mode').replace('use, open / value -','print').replace('tap = next weapon, hold 0.65 s = menu, hold 3 s = power off','hold 1.5 s to turn off').replace('turn right / enter','language').replace('turn left / back','retake').replace('forward / up','zoom').replace('backward / down','zoom')
 h=h.replace('In front of the camera:', '<strong id="lens">A · Portrait</strong>').replace('A made-up scene with boxes, cables and a striped board','Grace Hopper / Eileen Collins').replace('Test scene','Portraits A + B')
 h=h.replace('<main>', '''<main><header><b>Cadavre exquis</b> <span>Jonathan Perret · emu-rs · 211646</span></header>''')
 h=h.replace('<div class="paperscroll"', '<canvas id="proof" width="1" height="384" hidden></canvas><div class="paperscroll"')

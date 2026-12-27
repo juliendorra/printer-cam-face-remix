@@ -1,13 +1,13 @@
 /* Cadavre exquis, Vision Print 211646. Two separate exposures. Only a
  * fresh PRINT keypress on the triptych can start the guarded print job. */
 #include "lcd.h"
-#define LANG(a,b) (fr?(a):(b))
+#include "controls.h"
 #define BANK __attribute__((section(".jpeg_buffer"),aligned(32)))
 #define EX_POLL() poll()
 #define EX_MODEL(s) __attribute__((section(s),aligned(32)))
 #include "exquis.h"
 static ExTrack track;
-enum { SLIP_WIDTH=EX_SIZE, INK=256, MINT=257, CYAN=258 };
+enum { SLIP_WIDTH=EX_SIZE };
 static uint16_t rgb[320*240] BANK;
 static uint16_t greys[256];
 static uint8_t portrait[2][224*224] BANK;
@@ -75,7 +75,7 @@ static void review(void){
         label(rgb,9,5,name,CYAN);
         char s[16];snprintf(s,sizeof s,"%u-3",detail);
         label(rgb,272,5,s,MINT);
-        tile(detail-1,66,24,188);
+        tile(detail-1,76,24,168);
     }else{
         label(rgb,6,9,LANG("CADAVRE EXQUIS","EXQUISITE CORPSE"),MINT);
         label(rgb,314-12*(int)strlen(name),9,name,255);
@@ -85,14 +85,11 @@ static void review(void){
             box(rgb,x-2,57,104,104,255);
             tile(i,x,59,100);
         }
-        center(170,LANG("D@CLENCHEUR   CHANGER","SHUTTER   CHANGE MODE"),CYAN);
-        center(193,LANG("RETOUR   REFAIRE B","BACK   RETAKE B"),255);
     }
-    label(rgb,6,220,detail?LANG("D@CL.  MODE","SHUTTER MODE"):
-                          LANG("HAUT BAS ZOOM","UP DOWN ZOOM"),CYAN);
-    label(rgb,180,220,LANG("IMPRIMER","PRINT"),MINT);
-    box(rgb,282,225,25,5,MINT);
-    for(int i=0;i<10;i++)box(rgb,298+i,217+i,6,21-2*i,MINT);
+    action_label(KEY_UP,"ZOOM");
+    action_label(KEY_BACK,LANG("REFAIRE B","RETAKE B"));
+    action_label(KEY_SHUTTER,"MODE");
+    action_label(KEY_PRINT,LANG("IMPRIMER","PRINT"));
     present();
 }
 static void forget_pair(void){
@@ -104,7 +101,7 @@ static void start_side(unsigned side){
     if(state==ABORTED)return;
     track=(ExTrack){0};last_frame=0;restarts=0;
     notice(side?"B   SELFIE":LANG("A   PARTENAIRE","A   PARTNER"));
-    sensor_start(side);
+    pc_lens(side);
 }
 static void capture_side(void){
     if(track.hits<2)return;
@@ -179,14 +176,16 @@ static void print_strip(int ok){
     for(unsigned i=0;i<3;i++){
         uint8_t *square=photo_frame+i*SQUARE_BYTES;
         ex_render_square(portrait[0],portrait[1],square,SLIP_WIDTH,mode,i);
-        pst_buffer_figures(square,SLIP_WIDTH,&photo_info);
-        if(!photo_info.ok){print_rejected(PRINT_DARK,i+1,i==2?PST_POST_FEED_LINES:EX_GAP);alert_choice(CLOSE_ONLY);return;}
+        pc_buffer=square;source.skip=0;
+        pst_buffer_figures(&source,SLIP_WIDTH,&photo_info);
+        pc_buffer=print_buffer;
+        if(!photo_info.ok){print_rejected(PRINT_DARK,i+1,pc_gap(i,3,EX_GAP));alert_choice(CLOSE_ONLY);return;}
     }
     for(part=0;part<3;part++){
         memcpy(print_buffer,photo_frame+part*SQUARE_BYTES,SQUARE_BYTES);
         last.outcome=PST_NOT_RUN;
         print_game(ok);
-        handle_print_issue(part==2?PST_POST_FEED_LINES:EX_GAP);
+        handle_print_issue(pc_gap(part,3,EX_GAP));
         if(state==ABORTED || print_problem() || part==2)return;
         if(!rest_between_photos()){issue=PRINT_NONE;last.outcome=PST_NOT_RUN;return;}
     }
@@ -197,16 +196,14 @@ static void game_loop(int ok){
     for(;;){
         poll();
         if(state==RUNNING)preview_poll();
-        struct apx_buttons_info keys;
-        apx_buttons_get_info(&keys);
-        uint32_t key=keys.state,now=ms_now();
+        uint32_t key=pc_keys(),now=ms_now();
         if(shutdown_hold(key,now,INK,MINT,CYAN)){forget_pair();apx_power_off();}
         if(key==APX_BUTTON_POWER){released=0;continue;}
         if(power_step){
             power_step=0;
             if(state==FROZEN)review();
             else if(state==RUNNING)last_frame=0;
-            else if(state==FAILED)screen_show();
+            else if(state==FAILED)sensor_problem();
             else notice(LANG("ERREUR MAT@RIELLE","CHECK HARDWARE"));
         }
         if(state==ABORTED)continue;
@@ -217,7 +214,7 @@ static void game_loop(int ok){
         if(!released)continue;
         released=0;
         if(key==APX_BUTTON_MODE){
-            fr^=1;
+            pc_language(&fr);
             if(state==FROZEN)review();
         }else if(state==FROZEN){
             if(key==APX_BUTTON_PRINT){

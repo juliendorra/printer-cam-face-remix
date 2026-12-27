@@ -32,3 +32,14 @@ See the [model licenses](web/licenses.txt) and [sample image credits](web/README
 The original code and documentation are available under the [MIT License](LICENSE), copyright © 2026 Julien Dorra.
 
 **All camera dumps are excluded**, including factory firmware, BootROM, flash and memory dumps, even when only part of a dump is included. This project grants no rights to those materials. Third-party code and assets remain subject to their own licenses and notices.
+
+## Shared 211646 build
+
+The game pins [printer-cam-lib](https://github.com/juliendorra/printer-cam-lib) as a Git submodule. Start from a clean checkout with the upstream camera and OpenRISC toolchain available. Run these commands at the repository root.
+
+```sh
+git submodule update --init lib/printer-cam
+python3 firmware/build_exquis.py "$VPC" "$PREFIX" --sensor
+```
+
+Install `out/sensor/duo.pd2` through the [WebUSB catalogue](https://pd1000-update.juliendorra.chatgpt.site/). Hold POWER for 1.5 seconds and release to shut down while idle. Releasing early cancels. The separate RC1 updater still takes 3 seconds.

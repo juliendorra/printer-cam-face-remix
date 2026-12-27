@@ -16,7 +16,7 @@ can operate on real hardware. The current build still needs a hardware trial.
    During either five-second countdown, BACK cancels the remaining photos.
    The motor and printer supply turn off during these planned breaks.
    If the roller jams, dismiss the alert. Do not retry a jam.
-5. **M** changes language. When idle, hold **POWER** for three seconds
+5. **M** changes language. When idle, hold **POWER** for 1.5 seconds
    to shut down before disconnecting.
 
 The B view and review each have a 60-second limit. Portraits stay in RAM.
@@ -115,7 +115,7 @@ The first check runs the actual HTML script with the WASM CPU and a minimal DOM 
 
 The owner verified WebUSB launch of dd74a67e7f71cbf4 on the camera. One physical print ended within portrait three and the app returned to live view. The transient status was not recorded. Do not retry a stalled mechanism. The normal interface returns after both a completed job and most safety stops.
 
-Use `--report` as the last argument to build_exquis.py, check.sh and package_mac.py for an independent Mac RAM kit. Keep the existing two-scene bench in out/exquis/bench. This build goes into out/exquis-report. After an unresolved fault it clears portraits and shows the reason, completed raster lines, feed steps in driver lines, print milliseconds, last line ADC value and driver code. M changes language. POWER for three seconds shuts down. PRINT cannot repeat the job from that screen. Preflight refusals before the driver runs and hardware faults retain their existing handling. ADC is a raw sample, not a temperature. Completed lines and feed are software counts, with no mechanical motion verification.
+Use `--report` as the last argument to build_exquis.py, check.sh and package_mac.py for an independent Mac RAM kit. Keep the existing two-scene bench in out/exquis/bench. This build goes into out/exquis-report. After an unresolved fault it clears portraits and shows the reason, completed raster lines, feed steps in driver lines, print milliseconds, last line ADC value and driver code. M changes language. POWER for 1.5 seconds shuts down. PRINT cannot repeat the job from that screen. Preflight refusals before the driver runs and hardware faults retain their existing handling. ADC is a raw sample, not a temperature. Completed lines and feed are software counts, with no mechanical motion verification.
 
 ### Thermal measurements for single-press build 08ce78cec28d0d27
 

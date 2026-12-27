@@ -81,7 +81,7 @@ cool, has paper and the exit is clear. Press PRINT once for all three photos.
 The printer turns off for five seconds between portraits. Leave the strip
 intact. BACK cancels the rest during either countdown.
 Never repeat a stalled print. Keep connected.
-Once idle, hold POWER for 3 seconds. Unplug after shutdown.
+Once idle, hold POWER for 1.5 seconds. Unplug after shutdown.
 
 Sur l'appareil
 Avec l'accord des deux personnes, attendez que l’ovale devienne vert.
@@ -93,7 +93,7 @@ Appuyez une seule fois sur IMPRIMER pour les trois portraits. L'imprimante
 s'éteint cinq secondes entre les portraits. Ne déchirez pas la bande.
 Pendant le décompte, RETOUR annule les portraits restants.
 Laissez la carte et le câble en place. À l'arrêt du mécanisme, maintenez
-POWER 3 secondes. Débranchez uniquement après extinction.
+POWER 1,5 seconde. Débranchez uniquement après extinction.
 
 https://github.com/juliendorra/printer-cam-face-remix
 {credits}""")
@@ -103,12 +103,12 @@ Use only after an uninterrupted normal feed is known to be safe and the printer
 has cooled. Stop if paper is jammed, there was unusual heat, noise or smell,
 or the mechanism may have stalled. Do not retry a stalled job.
 When the final report appears, photograph it. M changes language. Hold POWER
-3 seconds to shut down. Do not run WebUSB or Stage.command with this kit.
+1.5 seconds to shut down. Do not run WebUSB or Stage.command with this kit.
 
 RAPPORT D'IMPRESSION • Une bande par session. Un seul appui pour les trois photos.
 Attendez le refroidissement. En cas de bourrage, de blocage possible, de bruit,
 de chaleur ou d'odeur inhabituels, ne relancez pas l'impression. Photographiez
-le rapport après l'arrêt. M change la langue. POWER 3 secondes pour éteindre.
+le rapport après l'arrêt. M change la langue. POWER 1,5 seconde pour éteindre.
 
 """+readme.read_text().replace('out/exquis-square/', 'out/exquis-report/'))
     shutil.copyfile(src.parent/'web/licenses.txt',target/'MODEL-LICENSES.txt')
