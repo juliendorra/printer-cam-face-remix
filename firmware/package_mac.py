@@ -78,8 +78,7 @@ BACK again in the B view discards A too. B and review each expire after 60 s.
 
 For a first check, discard. Only press PRINT from review if the printer is
 cool, has paper and the exit is clear. Press PRINT once for all three photos.
-The printer turns off for five seconds between portraits. Leave the strip
-intact. BACK cancels the rest during either countdown.
+Leave the strip intact until all three portraits have printed.
 Never repeat a stalled print. Keep connected.
 Once idle, hold POWER for 1.5 seconds. Unplug after shutdown.
 
@@ -89,9 +88,8 @@ Déclenchez une fois pour votre partenaire (A). Attendez le changement de
 capteur puis déclenchez pour votre selfie (B). M change la langue. HAUT et
 BAS agrandissent les portraits. Depuis l’aperçu, le déclencheur alterne
 bandes, mosaïque et moitiés. RETOUR reprend B, puis RETOUR annule A.
-Appuyez une seule fois sur IMPRIMER pour les trois portraits. L'imprimante
-s'éteint cinq secondes entre les portraits. Ne déchirez pas la bande.
-Pendant le décompte, RETOUR annule les portraits restants.
+Appuyez une seule fois sur IMPRIMER pour les trois portraits.
+Ne déchirez pas la bande avant la fin des trois portraits.
 Laissez la carte et le câble en place. À l'arrêt du mécanisme, maintenez
 POWER 1,5 seconde. Débranchez uniquement après extinction.
 

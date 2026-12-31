@@ -16,7 +16,7 @@ Open [localhost:8000](http://localhost:8000/). Change modes on the examples or c
 
 ## Run on a camera
 
-- [Firmware, controls and tests](firmware/README.md) for the Vision Print Camera **211646**. This experimental RAM build returns to the stock system at power-off. A single press of PRINT starts all three photos. BACK cancels the next photo during either countdown.
+- [Firmware, controls and tests](firmware/README.md) for the Vision Print Camera **211646**. This experimental RAM build returns to the stock system at power-off. A single press of PRINT starts all three photos. The next portrait starts as soon as the printer passes its checks.
 - [Interactive emulator](firmware/README.md#interactive-emulator) for the actual firmware with two example sensors or phone cameras. It models the printer and never accesses USB.
 - [Mac launcher](firmware/README.md#mac-launcher) for packaging a temporary RAM build. The launcher scripts in `mac/` are templates. Use the generated kit for a hardware test.
 - [Development log](DEVLOG.md) covers the tracking, print layout, hardware observations and emulator checks.

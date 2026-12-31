@@ -14,8 +14,14 @@ def prepare(root,prefix,report=False):
         sensor_boot.prepare(app,'Cadavre exquis')
     # Preserve adaptive pulse reduction even for the shorter portrait jobs.
     driver=app/'printer_stock.c'
-    assert driver.read_text().count('if (width > 512u)')==1
-    driver.write_text(driver.read_text().replace('if (width > 512u)','if (width >= 384u)'))
+    src=driver.read_text()
+    assert src.count('if (width > 512u)')==1
+    # At 120 delay units the GPIO edges are 200.223 us apart in vpcemu.
+    # Leave one unit for GPIO overhead. Keep the driver's hard cap as well.
+    cap='if (count > PST_STROBE_UNITS_MAX) count = PST_STROBE_UNITS_MAX;'
+    assert src.count(cap)==1
+    src=src.replace(cap,'if (count >= PST_STROBE_UNITS_MAX) count = PST_STROBE_UNITS_MAX - 1u;')
+    driver.write_text(src.replace('if (width > 512u)','if (width >= 384u)'))
     shutil.copyfile(here/'app.h',app/'game.h')
     if report:
         shutil.copyfile(here/'print_report.h',app/'print_report.h')

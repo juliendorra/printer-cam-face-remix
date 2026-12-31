@@ -136,38 +136,8 @@ static void capture_side(void){
 #endif
 /* One request, three bounded printer cycles. No capture is armed in
  * review, so reuse the idle still frame to check all three before heating. */
-enum { SQUARE_BYTES=EX_SIZE*EX_SIZE, REST_TICKS=5*32768 };
+enum { SQUARE_BYTES=EX_SIZE*EX_SIZE };
 _Static_assert(3*SQUARE_BYTES<=sizeof photo_frame,"three portrait rasters");
-
-static int rest_between_photos(void){
-    uint32_t start=apx_ticks();
-    unsigned previous=0;
-    for(;;){
-        poll();
-        struct apx_buttons_info keys;
-        apx_buttons_get_info(&keys);
-        if(keys.state==APX_BUTTON_EXIT || keys.state==APX_BUTTON_POWER){
-            notice(LANG("SUITE ANNUL@E","REMAINDER CANCELLED"));
-            wait_ms(900);
-            return 0;
-        }
-        uint32_t elapsed=apx_ticks()-start;
-        if(elapsed>=REST_TICKS)return 1;
-        unsigned seconds=5-elapsed/32768;
-        if(seconds!=previous){
-            char s[26];
-            box(rgb,0,0,320,240,INK);
-            snprintf(s,sizeof s,LANG("PHOTO %u SUR 3","PHOTO %u OF 3"),part+2);
-            center(15,s,MINT);
-            tile(part+1,96,39,128);
-            snprintf(s,sizeof s,LANG("SUITE DANS %u S","NEXT IN %u S"),seconds);
-            center(179,s,255);
-            center(211,LANG("RETOUR   ANNULER","BACK   CANCEL"),CYAN);
-            present();display_idle();
-            previous=seconds;
-        }
-    }
-}
 
 static void print_strip(int ok){
     last.outcome=PST_NOT_RUN;
@@ -187,7 +157,6 @@ static void print_strip(int ok){
         print_game(ok);
         handle_print_issue(pc_gap(part,3,EX_GAP));
         if(state==ABORTED || print_problem() || part==2)return;
-        if(!rest_between_photos()){issue=PRINT_NONE;last.outcome=PST_NOT_RUN;return;}
     }
 }
 

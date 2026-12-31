@@ -1,23 +1,16 @@
-"""Rebuild vpcemu-rs with two scene fixtures. No changes in the camera checkout."""
-import sys,subprocess
+"""Build the two-scene bench with native overlay and selfie support."""
+import subprocess, sys
 from pathlib import Path
-cam=Path(__file__).resolve().parents[1]
 import build
-folder=cam/'out/exquis/bench'
-build.export(Path(sys.argv[1]).resolve(),build.VPC,folder,'emu-rs/core/src','emu-rs/cli/src')
-src=folder/'emu-rs/core/src'
-# Command-line --scene provides the front photo. The second fixture
-# goes to the emulated sensor, so its mirror bit still applies.
+
+# The SDK's older emulator faults at the palette address on the first frame.
+EMU='d91a62b3894323cca0bc5c759d580f9772aee14b'
+folder=Path(__file__).resolve().parents[1]/'out/exquis/bench'
 luma=Path(sys.argv[2]).read_bytes()
 assert len(luma)==640*480
-(src/'selfie.raw').write_bytes(luma)
-p=src/'lab.rs'
-s=p.read_text()
-needle='if let Some(scene) = &lab.opt.scene {'
-assert s.count(needle)==1
-p.write_text(s.replace(needle,needle+'\n            let scene: &[u8] = if s==1 {include_bytes!("selfie.raw")} else {scene};'))
-p=src/'soc.rs'
-p.write_text(p.read_text().replace('[0x5e, 0x40, 0x15]','[0x85, 0x60, 0x15]'))
+build.export(Path(sys.argv[1]).resolve(),EMU,folder,'emu/core/src','emu/cli/src',
+             'rust-sdk/kernel/src/elf.rs','dumps/bootrom.bin','dumps/bootrom-hidden.bin')
+(folder/'selfie.raw').write_bytes(luma)
 rust=['rustc','--edition','2021','-O']
-subprocess.run(rust+['--crate-name','vpc_core','--crate-type','rlib',str(src/'lib.rs'),'-o','libvpc_core.rlib'],cwd=folder,check=True)
-subprocess.run(rust+['emu-rs/cli/src/main.rs','--extern','vpc_core=libvpc_core.rlib','-o','bench'],cwd=folder,check=True)
+subprocess.run(rust+['--crate-name','vpc_core','--crate-type','rlib','emu/core/src/lib.rs','-o','libvpc_core.rlib'],cwd=folder,check=True)
+subprocess.run(rust+['emu/cli/src/main.rs','--extern','vpc_core=libvpc_core.rlib','-o','bench'],cwd=folder,check=True)

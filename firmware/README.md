@@ -13,8 +13,7 @@ can operate on real hardware. The current build still needs a hardware trial.
    **BACK** retakes B. Another **BACK** from the B view discards A too.
 4. Check for paper, a cool mechanism and a clear exit. Press **PRINT** once
    for all three portraits, even when zoomed. Leave the strip intact.
-   During either five-second countdown, BACK cancels the remaining photos.
-   The motor and printer supply turn off during these planned breaks.
+   All three run in sequence without a countdown between portraits.
    If the roller jams, dismiss the alert. Do not retry a jam.
 5. **M** changes language. When idle, hold **POWER** for 1.5 seconds
    to shut down before disconnecting.
@@ -45,10 +44,7 @@ printer, the app renders all three images in the idle still frame buffer
 and checks their heat budgets. It then copies one square at a time into the
 existing print buffer. Each cycle counts rows instead of using a total print, feed or supply deadline.
 The manual watchdog is serviced after each half-row and each blank row.
-Individual ADC reads retain their own timeout and iteration bound. The next cycle starts only after a successful job,
-a five-second rest with the printer off, and fresh safety checks. The rest
-is a design choice based on the upstream printer5 test interval. The factory
-firmware does not implement this three-portrait strip. A fault stops the
+Individual ADC reads retain their own timeout and iteration bound. After each successful portrait the next cycle starts immediately with fresh safety checks. A fault stops the
 sequence. A fresh PRINT press is required to resume where supported. Per-line adaptive pulse reduction also
 applies to the shorter jobs. The separate bench report variant can hold an unresolved fault for inspection.
 
@@ -70,11 +66,11 @@ python3 firmware/bench.py "$VPC" out/examples/b.raw
 bash firmware/check.sh "$VPC" out/examples/a.raw
 ```
 
-The build exports pinned source trees and the upstream stock fixture into ignored `out/`. The examples script doubles the two bundled grayscale planes for the simulated sensors. To substitute your own consented fixtures use headerless 640 × 480 8-bit luma files. Keep generated outputs private because the bench embeds B and the test captures show both portraits.
+The build exports pinned source trees and the upstream stock fixture into ignored `out/`. The examples script doubles the two bundled grayscale planes for the simulated sensors. To substitute your own consented fixtures use headerless 640 × 480 8-bit luma files. Keep generated outputs private because the bench stores B and the test captures show both portraits.
 
 The test bench exports pinned vpcemu-rs sources, selects scene B only
 on the second emulated sensor, and sets the simulated flash ID to 856015.
-It starts the RAM manifest directly. It does not test Mac USB transfer,
+It loads the RAM segments and entry point from the C manifest. Fetch upstream commit d91a62b3 before building the bench. It does not test Mac USB transfer,
 stock startup, optics, real sensor orientation, paper or head temperature.
 Logs, LCD captures and modelled paper are in `out/exquis-square/check`. The paper
 PNG follows the direction of feed. Rotate it 90° anticlockwise to read it.
@@ -121,7 +117,7 @@ Use `--report` as the last argument to build_exquis.py, check.sh and package_mac
 
 The [211646 stock path](https://github.com/jonathanperret/vision-print-cam/blob/6794f87633f2f5d293760a389e58fc9121cf2080/printer4/NOTES.md#L32-L39) samples the thermistor in the job and at the start of the print loop. [Band 8 begins at ADC 404 or lower](https://github.com/jonathanperret/vision-print-cam/blob/6794f87633f2f5d293760a389e58fc9121cf2080/printer1/NOTES.md#L64-L79). This is a raw count. Neither the [retailer listing](https://www.action.com/fr-fr/p/3222538/appareil-photo-instantane-vision/) nor the upstream notes establish a rated temperature in degrees Celsius for this head. There is no verified sensor calibration. The [upstream thermal test](https://github.com/jonathanperret/vision-print-cam/blob/6794f87633f2f5d293760a389e58fc9121cf2080/printer5/NOTES.md#L104-L111) reports a different physical unit reading 806 at startup and 752 at its minimum during one print.
 
-Our driver checks after each line and can reduce the pulse budget as the head warms. Band 8, ADC failure or an implausible reading aborts the strip. A stop never schedules an automatic restart. The two five-second countdowns are independent of temperature. In a separate instrumented emulator at ADC 812, the complete per-line check averaged 48.85 microseconds over 1,152 lines. The total of 56.28 milliseconds represents 0.282 percent of 19.961 seconds spent printing, excluding the feeds and rests. This measures the executed code in the emulator with the ADC ready model. Physical ADC timing can differ. The trace addresses in check_thermistor.py apply only to that historical binary. Recheck them against the disassembly before profiling any other build.
+Our driver checks after each line and can reduce the pulse budget as the head warms. Band 8, ADC failure or an implausible reading aborts the strip. A stop never schedules an automatic restart. That earlier build also had two fixed five-second countdowns. In a separate instrumented emulator at ADC 812, the complete per-line check averaged 48.85 microseconds over 1,152 lines. The total of 56.28 milliseconds represents 0.282 percent of 19.961 seconds spent printing, excluding the feeds and rests. This measures the executed code in the emulator with the ADC ready model. Physical ADC timing can differ. The trace addresses in check_thermistor.py apply only to that historical binary. Recheck them against the disassembly before profiling any other build.
 
 ## Paper after the third portrait
 
@@ -151,7 +147,7 @@ A completed print returns to the viewfinder. The camera only shows an alert when
 
 One extra attempt is available per image. If no action appears, dismiss the alert. After one minute without a choice the camera discards the pending job. A stopped motor, paper slippage or a weak thermal mark may be invisible to the software.
 
-Counts refer to the current portrait. Finishing portrait one or two continues the strip after the normal rest. Closing the alert also cancels all remaining portraits. The camera clears the pair on exit.
+Counts refer to the current portrait. Finishing portrait one or two continues the strip after fresh safety checks. Closing the alert also cancels all remaining portraits. The camera clears the pair on exit.
 
 ## Returning to the installed updater
 

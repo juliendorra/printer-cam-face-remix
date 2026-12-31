@@ -73,3 +73,15 @@ Pinned printer-cam-lib at e409781. The library owns the 1.5-second shutdown gaug
 The portrait review now uses the common button icons. The triptych keeps its three 384-row jobs with 8, 8 and 80 rows of feed and the portrait-specific pulse limit. The two-scene emulator matched the previous strip PNG byte for byte. The first idle lens remains the return point for changing games.
 
 A generated descriptor initially contained a literal product placeholder. The release step now verifies the USB name in the compiled application. These tests used Jonathan Perret’s emulator and instrumented benches. A physical camera has yet to confirm this build.
+
+## RC1 game 957ac463ee5d0464 · Per-pixel LCD colour
+
+Pinned [printer-cam-lib 1f10e1b](https://github.com/juliendorra/printer-cam-lib/commit/1f10e1b8e79d091f17bba959cb50d121e5cf4a2a) for [issue 1](https://github.com/juliendorra/printer-cam-lib/issues/1). Indexed overlay 0 keeps the colour of individual pixels even at odd coordinates. Frames exceeding 255 distinct colours fall back to NV21.
+
+One PRINT now starts all three preflighted portraits without either five-second intermission. The printer supply still cycles between jobs with fresh checks. BACK no longer cancels between successful portraits. The lockout before a user-requested retry after a fault stays in place. The two gaps remain 8 rows each and the final feed remains 80 rows.
+
+The old bench faults at the palette address. Rebuilt the bench from d91a62b3 using the native selfie input and explicit C RAM segments. Both the preceding public build and the first candidate reached 200.223 µs between simulated GPIO edges at 120 units. The new build reserves one unit for GPIO overhead, keeping the 200 µs assertion. All three modes peaked at 198.557 µs under the ADC 812 fixture. The installed slices run produced identical dot masks to the previous public build across all 73,728 strobes.
+
+For each mode the installed game printed 3 × 384 image rows, 1,248 rows with feeds, with 0.152–0.157 seconds between power cycles. The thermistor was read 384 times per portrait. Simulated paper loss stopped the first portrait and heat stopped the second without starting the third. Simulated time and temperature do not establish the physical thermal response.
+
+Verified the RC1 game installation in the update bench. Jonathan Perret’s vpcemu d91a62b3 with cache simulation and flash ID 856015 booted the installed game, displayed the first sensor frame, cancelled a short POWER hold and powered off on a longer hold. Physical LCD confirmation is pending. The loader is unchanged.

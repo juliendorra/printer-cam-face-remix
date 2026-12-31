@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 cycles=[]
+gaps=[]
 live=False
 for row in Path(sys.argv[1]).read_text().splitlines():
     e=row.split()
@@ -12,7 +13,9 @@ for row in Path(sys.argv[1]).read_text().splitlines():
         live=not live
         if live:
             start=float(e[1])
-            if cycles: assert start-previous_off>=5.0
+            if cycles:
+                gaps.append(round(start-previous_off,4))
+                assert 0 <= start-previous_off < 1.0, gaps
             pulses=0
             tail=0
         else:
@@ -34,3 +37,4 @@ for row in Path(sys.argv[1]).read_text().splitlines():
         tail+=1
 assert len(cycles)==3 and not live
 print('Three portrait power cycles (seconds)',cycles)
+print('Between portraits (seconds)',gaps)
